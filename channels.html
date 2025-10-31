@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <title>Канали | VideoStudio</title>
+  <style>
+    body { margin: 0; font-family: Arial, sans-serif; background: #f5f5f5; }
+    header { display: flex; justify-content: space-between; align-items: center;
+      background-color: #202020; padding: 10px 30px; color: white; }
+    .logo { font-size: 22px; font-weight: bold; }
+    nav ul { list-style: none; display: flex; gap: 20px; margin: 0; padding: 0; }
+    nav ul li a { color: white; text-decoration: none; }
+       .search-box {
+      display: flex;
+      align-items: center;
+    }
+
+    .search-box input {
+      padding: 5px;
+      border: none;
+      border-radius: 3px;
+      outline: none;
+    }
+
+    .btn {
+      margin-left: 10px;
+      background: #ff4444;
+      color: white;
+      border: none;
+      padding: 6px 12px;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+    .btn:hover {
+      background: #cc0000;
+    }
+    main { padding: 30px; }
+
+
+    #videoList {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 20px;
+    }
+
+    .video-card { 
+      background: white; 
+      padding: 15px; 
+      border-radius: 8px; 
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1); 
+    }
+    .video-card h3 { margin: 0 0 10px; }
+    video { width: 100%; max-height: 200px; border-radius: 6px; margin-bottom: 10px; }
+
+    .edit-btn { background: #FFC107; border: none; padding: 6px 12px; cursor: pointer; border-radius: 4px; margin-right: 10px; }
+    .edit-btn:hover { background: #E0A800; }
+    .delete-btn { background: #dc3545; border: none; padding: 6px 12px; cursor: pointer; border-radius: 4px; color: white; }
+    .delete-btn:hover { background: #c82333; }
+    .save-btn { background: #28a745; border: none; padding: 6px 12px; cursor: pointer; border-radius: 4px; color: white; }
+    .save-btn:hover { background: #218838; }
+
+    .edit-form { margin-top: 10px; padding: 10px; border: 1px solid #ccc; border-radius: 6px; background: #fafafa; }
+    .edit-form input, .edit-form textarea {
+      width: 100%; margin-bottom: 10px; padding: 8px; border: 1px solid #ccc; border-radius: 4px;
+    }
+
+    footer { background: #202020; color: #ccc; text-align: center; padding: 15px; margin-top: 30px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="logo">VideoStudio</div>
+    <nav>
+      <ul>
+        <li><a href="index.html">Головна</a></li>
+        <li><a href="channels.html">Канали</a></li>
+        <li><a href="popular.html">Популярне</a></li>
+        <li><a href="upload.html">Завантажити</a></li>
+        <li><a href="contacts.html">Контакти</a></li>
+      </ul>
+    </nav>
+    <div class="search-box">
+      <input type="text" placeholder="Пошук відео...">
+      <button class="btn" onclick="location.href='login.html'">Увійти</button>
+      <button class="btn" onclick="location.href='register.html'">Реєстрація</button>
+    </div>
+  </header>
+
+  <main>
+    <h2>Мої завантажені відео</h2>
+    <div id="videoList"></div>
+  </main>
+
+  <footer>
+    © 2025 VideoStudio. Всі права захищені.
+  </footer>
+
+  <script>
+    const videoList = document.getElementById("videoList");
+    let videos = JSON.parse(localStorage.getItem("videos")) || [];
+
+    function renderVideos() {
+      videoList.innerHTML = "";
+      if (videos.length === 0) {
+        videoList.innerHTML = "<p>Ви ще не завантажили жодного відео.</p>";
+        return;
+      }
+
+      videos.forEach((video, index) => {
+        const div = document.createElement("div");
+        div.classList.add("video-card");
+
+        div.innerHTML = `
+          <h3>${video.title}</h3>
+          <video controls src="${video.url}"></video>
+          <p>${video.description}</p>
+          <p><b>Категорія:</b> ${video.category}</p>
+          <button class="edit-btn" onclick="editVideo(${index})">Редагувати</button>
+          <button class="delete-btn" onclick="deleteVideo(${index})">Видалити</button>
+          <div id="editForm-${index}" class="edit-form" style="display:none;">
+            <input type="text" id="editTitle-${index}" value="${video.title}">
+            <textarea id="editDescription-${index}">${video.description}</textarea>
+            <button class="save-btn" onclick="saveVideo(${index})">Зберегти</button>
+          </div>
+        `;
+        videoList.appendChild(div);
+      });
+    }
+
+    function editVideo(index) {
+      document.getElementById(`editForm-${index}`).style.display = "block";
+    }
+
+    function saveVideo(index) {
+      const newTitle = document.getElementById(`editTitle-${index}`).value;
+      const newDescription = document.getElementById(`editDescription-${index}`).value;
+
+      videos[index].title = newTitle;
+      videos[index].description = newDescription;
+
+      localStorage.setItem("videos", JSON.stringify(videos));
+      renderVideos();
+    }
+
+    function deleteVideo(index) {
+      if (confirm("Ви впевнені, що хочете видалити це відео?")) {
+        videos.splice(index, 1);
+        localStorage.setItem("videos", JSON.stringify(videos));
+        renderVideos();
+      }
+    }
+
+    renderVideos();
+  </script>
+</body>
+</html>
